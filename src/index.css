@@ -1,0 +1,192 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+    --color-primary: #3182ce;
+    --color-primary-dark: #2c5282;
+    --color-accent: #f6ad55;
+    --color-success: #48bb78;
+    --color-warning: #ecc94b;
+    --color-danger: #f56565;
+    --color-bg-dark: #1a202c;
+    --color-bg-light: #f7fafc;
+    --color-text-main: #2d3748;
+    --color-text-muted: #718096;
+
+    /* Sidebar & Dashboard Variables */
+    --sidebar-bg: #3182ce;
+    --sidebar-active: #48bb78;
+    --content-bg: #1a202c;
+    --topbar-height: clamp(60px, 8vh, 80px);
+    --sidebar-width: clamp(240px, 20vw, 300px);
+
+    /* Fluid Typography Scale */
+    --font-size-xs: clamp(0.7rem, 0.6rem + 0.4vw, 0.9rem);
+    --font-size-sm: clamp(0.8rem, 0.7rem + 0.5vw, 1rem);
+    --font-size-base: clamp(1rem, 0.9rem + 0.6vw, 1.25rem);
+    --font-size-lg: clamp(1.2rem, 1rem + 1vw, 1.75rem);
+    --font-size-xl: clamp(1.5rem, 1.2rem + 1.5vw, 2.5rem);
+    --font-size-2xl: clamp(2rem, 1.5rem + 3vw, 4rem);
+}
+
+@layer base {
+    body {
+        @apply bg-[#1a202c] text-white antialiased min-h-screen overflow-x-hidden;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        font-size: var(--font-size-base);
+        line-height: 1.5;
+    }
+
+    h1 {
+        font-size: var(--font-size-2xl);
+        font-weight: 900;
+    }
+
+    h2 {
+        font-size: var(--font-size-xl);
+        font-weight: 900;
+    }
+
+    h3 {
+        font-size: var(--font-size-lg);
+        font-weight: 800;
+    }
+
+    h4 {
+        font-size: var(--font-size-base);
+        font-weight: 700;
+    }
+}
+
+@layer components {
+    .dashboard-layout {
+        @apply flex min-h-screen overflow-hidden bg-[#1a202c];
+    }
+
+    .sidebar-container {
+        @apply hidden lg:flex flex-col h-screen fixed left-0 top-0 bg-[#3182ce] text-white transition-all duration-300 z-[60] overflow-y-auto shadow-2xl;
+        width: var(--sidebar-width);
+    }
+
+    .main-content {
+        @apply flex-1 flex flex-col h-screen min-w-0 transition-all duration-300 bg-[#1a202c];
+        margin-left: var(--sidebar-width);
+    }
+
+    @media (max-width: 1023px) {
+        .main-content {
+            margin-left: 0;
+        }
+    }
+
+    .top-bar {
+        @apply sticky top-0 bg-[#3182ce] text-white px-8 flex items-center justify-between z-50 shadow-md;
+        height: var(--topbar-height);
+    }
+
+    .bakery-card {
+        @apply bg-[#2d3748] rounded-2xl shadow-lg border border-white/10 overflow-hidden transition-all duration-300 hover:shadow-2xl hover:border-white/20 hover:-translate-y-1;
+    }
+
+    .bakery-card-header {
+        @apply bg-[#3182ce] px-6 py-4 text-white font-bold uppercase tracking-wider flex items-center justify-between;
+    }
+
+    .bakery-card-body {
+        @apply p-6 bg-white text-[#2d3748];
+    }
+
+    .bakery-input {
+        @apply w-full p-4 bg-white border border-slate-200 rounded-xl text-sm font-medium focus:ring-4 focus:ring-[#3182ce]/20 focus:border-[#3182ce] outline-none transition-all text-gray-800 shadow-sm hover:border-slate-300;
+    }
+
+    .bakery-button-primary {
+        @apply px-6 py-4 bg-[#f6ad55] text-white rounded-xl font-black uppercase tracking-widest hover:bg-[#ed8936] transition-all shadow-lg active:scale-95 text-center flex items-center justify-center gap-2 hover:shadow-orange-500/25;
+    }
+
+    .zebra-table thead {
+        @apply bg-[#3182ce] text-white;
+    }
+
+    .zebra-table th {
+        @apply px-6 py-4 text-left text-xs font-black uppercase tracking-widest border-b border-white/10;
+    }
+
+    .zebra-table td {
+        @apply px-6 py-4 text-sm font-medium border-b border-gray-100;
+    }
+
+    .zebra-table tbody tr {
+        @apply bg-white text-gray-800 hover:bg-blue-50 transition-colors;
+    }
+
+    .sidebar-link-active {
+        @apply bg-[#48bb78] text-white shadow-xl;
+    }
+
+    /* Entry Animations */
+    .animate-fade-in {
+        animation: fadeIn 0.6s ease-out forwards;
+    }
+
+    .animate-slide-up {
+        animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+        }
+
+        to {
+            opacity: 1;
+        }
+    }
+
+    @keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* Target 720p (1280x720) Optimizations */
+    @media (max-width: 1280px) and (max-height: 800px) {
+        .main-content main {
+            @apply p-4 lg:p-6;
+        }
+
+        .bakery-card-body {
+            @apply p-4;
+        }
+
+        .top-bar {
+            @apply px-4;
+        }
+    }
+}
+
+/* Custom Scrollbar Premium */
+.custom-scrollbar::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 10px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.15);
+}
