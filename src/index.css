@@ -3,19 +3,31 @@
 @tailwind utilities;
 
 :root {
-    --color-primary: #3182ce;
-    --color-primary-dark: #2c5282;
-    --color-accent: #f6ad55;
+    /* Panadería Fortuna Palette */
+    --color-text-main: #4A403A;
+    /* Café Oscuro */
+    --color-text-muted: #8C7E76;
+
+    --color-primary: #C05621;
+    /* Terracota */
+    --color-primary-dark: #9C4215;
+
+    --color-accent: #D69E2E;
+    /* Dorado Trigo */
+
     --color-success: #48bb78;
     --color-warning: #ecc94b;
     --color-danger: #f56565;
-    --color-bg-dark: #1a202c;
-    --color-bg-light: #f7fafc;
-    --color-text-main: #2d3748;
-    --color-text-muted: #718096;
+
+    --color-bg-dark: #FDFBF7;
+    /* Crema/Trigo muy claro (Fondo Principal) */
+    --color-bg-light: #FFFFFF;
 
     /* Sidebar & Dashboard Variables */
-    --sidebar-bg: #3182ce;
+    --sidebar-bg: #4A403A;
+    /* Café Oscuro */
+    --sidebar-active: #C05621;
+    /* Terracota */
     --sidebar-active: #48bb78;
     --content-bg: #1a202c;
     --topbar-height: clamp(60px, 8vh, 80px);
@@ -32,7 +44,7 @@
 
 @layer base {
     body {
-        @apply bg-[#1a202c] text-white antialiased min-h-screen overflow-x-hidden;
+        @apply bg-[#FDFBF7] text-[#4A403A] antialiased min-h-screen overflow-x-hidden;
         font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
         font-size: var(--font-size-base);
         line-height: 1.5;
@@ -61,16 +73,16 @@
 
 @layer components {
     .dashboard-layout {
-        @apply flex min-h-screen overflow-hidden bg-[#1a202c];
+        @apply flex min-h-screen overflow-hidden bg-[#FDFBF7];
     }
 
     .sidebar-container {
-        @apply hidden lg:flex flex-col h-screen fixed left-0 top-0 bg-[#3182ce] text-white transition-all duration-300 z-[60] overflow-y-auto shadow-2xl;
+        @apply flex flex-col h-screen fixed left-0 top-0 bg-[#4A403A] text-white transition-all duration-300 z-[60] overflow-y-auto shadow-2xl;
         width: var(--sidebar-width);
     }
 
     .main-content {
-        @apply flex-1 flex flex-col h-screen min-w-0 transition-all duration-300 bg-[#1a202c];
+        @apply flex-1 flex flex-col h-screen min-w-0 transition-all duration-300 bg-[#FDFBF7];
         margin-left: var(--sidebar-width);
     }
 
@@ -94,19 +106,19 @@
     }
 
     .bakery-card-body {
-        @apply p-6 bg-white text-[#2d3748];
+        @apply p-6 bg-white text-[#4A403A];
     }
 
     .bakery-input {
-        @apply w-full p-4 bg-white border border-slate-200 rounded-xl text-sm font-medium focus:ring-4 focus:ring-[#3182ce]/20 focus:border-[#3182ce] outline-none transition-all text-gray-800 shadow-sm hover:border-slate-300;
+        @apply w-full p-4 bg-white border border-[#D69E2E]/20 rounded-xl text-sm font-medium focus:ring-4 focus:ring-[#C05621]/10 focus:border-[#C05621] outline-none transition-all text-[#4A403A] shadow-sm hover:border-[#D69E2E]/50;
     }
 
     .bakery-button-primary {
-        @apply px-6 py-4 bg-[#f6ad55] text-white rounded-xl font-black uppercase tracking-widest hover:bg-[#ed8936] transition-all shadow-lg active:scale-95 text-center flex items-center justify-center gap-2 hover:shadow-orange-500/25;
+        @apply px-6 py-4 bg-[#C05621] text-white rounded-xl font-black uppercase tracking-widest hover:bg-[#9C4215] transition-all shadow-lg active:scale-95 text-center flex items-center justify-center gap-2 hover:shadow-orange-900/20;
     }
 
     .zebra-table thead {
-        @apply bg-[#3182ce] text-white;
+        @apply bg-[#4A403A] text-white;
     }
 
     .zebra-table th {
@@ -114,11 +126,11 @@
     }
 
     .zebra-table td {
-        @apply px-6 py-4 text-sm font-medium border-b border-gray-100;
+        @apply px-6 py-4 text-sm font-medium border-b border-[#4A403A]/5;
     }
 
     .zebra-table tbody tr {
-        @apply bg-white text-gray-800 hover:bg-blue-50 transition-colors;
+        @apply bg-white text-[#4A403A] hover:bg-[#C05621]/5 transition-colors;
     }
 
     .sidebar-link-active {
@@ -172,6 +184,49 @@
     }
 }
 
+/* Mobile Enhancements @media (max-width: 480px) */
+@media (max-width: 480px) {
+    :root {
+        --font-size-base: 16px;
+        /* Prevent IOS zoom on focus */
+        --topbar-height: 60px;
+    }
+
+    .main-content main {
+        @apply p-4 pb-24;
+        /* Add bottom padding for scroll space */
+    }
+
+    .bakery-card-body {
+        @apply p-4;
+    }
+
+    .top-bar {
+        @apply px-4 h-[60px];
+    }
+
+    /* Enforce Touch Targets */
+    button,
+    a,
+    input,
+    select,
+    .bakery-input {
+        min-height: 44px;
+        min-width: 44px;
+        /* For square buttons */
+    }
+
+    /* Stack Layout Helpers */
+    .mobile-stack {
+        @apply flex-col w-full;
+    }
+
+    .mobile-full-width {
+        @apply w-full max-w-full;
+    }
+}
+
+
 /* Custom Scrollbar Premium */
 .custom-scrollbar::-webkit-scrollbar {
     width: 6px;
@@ -187,6 +242,18 @@
     border-radius: 10px;
 }
 
-.custom-scrollbar::-webkit-scrollbar-thumb:hover {
-    background: rgba(255, 255, 255, 0.15);
+
+@layer utilities {
+
+    /* Hide number input spinners */
+    .no-spinner::-webkit-outer-spin-button,
+    .no-spinner::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+    }
+
+    .no-spinner[type=number] {
+        -moz-appearance: textfield;
+        appearance: textfield;
+    }
 }

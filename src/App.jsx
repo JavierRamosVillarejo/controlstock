@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import Inventory from './components/Inventory'
 import POS from './components/POS'
 import Orders from './components/Orders'
@@ -10,7 +10,13 @@ import Dashboard from './components/Dashboard'
 
 function App() {
     // 'dashboard' | 'inventory' | 'pos' | 'production' | 'categories' | 'settings'
-    const [activeTab, setActiveTab] = useState('inventory')
+    const [activeTab, setActiveTab] = useState(() => {
+        return localStorage.getItem('activeTab') || 'dashboard'
+    })
+
+    useEffect(() => {
+        localStorage.setItem('activeTab', activeTab)
+    }, [activeTab])
     const [isSidebarOpen, setIsSidebarOpen] = useState(false)
     const [toast, setToast] = useState(null)
 

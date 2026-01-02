@@ -1,160 +1,22 @@
 
-import { useState, useEffect } from 'react'
-import { supabase } from '../lib/supabase'
+import { useProductModal } from '../hooks/useProductModal'
 
 export default function ProductModal({ isOpen, onClose, onProductSaved, onToast, productToEdit = null }) {
-    const [loading, setLoading] = useState(false)
-    const [formData, setFormData] = useState({
-        name: '',
-        price: '',
-        price_wholesale: '',
-        stock: '',
-        description: ''
-    })
-    const [productTypes, setProductTypes] = useState([])
-    const [newType, setNewType] = useState({ type_name: '', price: '', price_wholesale: '' })
-
-    useEffect(() => {
-        if (isOpen) {
-            setFormData({
-                name: productToEdit?.name || '',
-                price: productToEdit?.price || '',
-                price_wholesale: productToEdit?.price_wholesale || '',
-                stock: productToEdit?.stock || '0',
-                description: productToEdit?.description || ''
-            })
-
-            // Cargar tipos si estamos editando
-            if (productToEdit) {
-                loadProductTypes(productToEdit.id)
-            } else {
-                setProductTypes([])
-            }
-        }
-    }, [isOpen, productToEdit])
-
-    const loadProductTypes = async (productId) => {
-        try {
-            const { data, error } = await supabase
-                .from('product_types')
-                .select('*')
-                .eq('product_id', productId)
-                .order('type_name')
-
-            if (error) throw error
-            setProductTypes(data || [])
-        } catch (error) {
-            console.error('Error loading types:', error)
-        }
-    }
+    const {
+        loading,
+        formData,
+        setFormData,
+        productTypes,
+        newType,
+        setNewType,
+        handleSubmit,
+        addType,
+        updateType,
+        removeType,
+        handleDelete
+    } = useProductModal({ isOpen, onClose, onProductSaved, onToast, productToEdit })
 
     if (!isOpen) return null
-
-    const handleSubmit = async (e) => {
-        e.preventDefault()
-        setLoading(true)
-
-        const payload = {
-            ...formData,
-            price: parseFloat(formData.price),
-            price_wholesale: formData.price_wholesale ? parseFloat(formData.price_wholesale) : null,
-            stock: parseInt(formData.stock, 10)
-        }
-
-        try {
-            let productId = productToEdit?.id
-
-            if (productToEdit) {
-                // Update existing product
-                const { error } = await supabase
-                    .from('products')
-                    .update(payload)
-                    .eq('id', productToEdit.id)
-                if (error) throw error
-            } else {
-                // Create new product
-                const { data, error } = await supabase
-                    .from('products')
-                    .insert([payload])
-                    .select()
-                if (error) throw error
-                productId = data[0].id
-            }
-
-            // Save product types
-            if (productTypes.length > 0) {
-                // Delete existing types for this product
-                await supabase
-                    .from('product_types')
-                    .delete()
-                    .eq('product_id', productId)
-
-                // Insert new types
-                const typesPayload = productTypes.map(type => ({
-                    product_id: productId,
-                    type_name: type.type_name,
-                    price: parseFloat(type.price),
-                    price_wholesale: type.price_wholesale ? parseFloat(type.price_wholesale) : null
-                }))
-
-                const { error: typesError } = await supabase
-                    .from('product_types')
-                    .insert(typesPayload)
-
-                if (typesError) throw typesError
-            }
-
-            onToast(productToEdit ? 'Producto actualizado' : 'Producto creado', 'success')
-            onProductSaved()
-            onClose()
-        } catch (error) {
-            console.error('Error saving product:', error)
-            onToast('Error: ' + error.message, 'error')
-        } finally {
-            setLoading(false)
-        }
-    }
-
-    const addType = () => {
-        if (!newType.type_name || !newType.price) {
-            onToast('Completa nombre y precio del tipo', 'warning')
-            return
-        }
-
-        // Check if type name already exists
-        if (productTypes.some(t => t.type_name.toLowerCase() === newType.type_name.toLowerCase())) {
-            onToast('Ya existe un tipo con ese nombre', 'warning')
-            return
-        }
-
-        setProductTypes([...productTypes, { ...newType }])
-        setNewType({ type_name: '', price: '', price_wholesale: '' })
-    }
-
-    const removeType = (index) => {
-        setProductTypes(productTypes.filter((_, i) => i !== index))
-    }
-
-    const handleDelete = async () => {
-        if (!confirm('¿Estás seguro de que quieres eliminar este producto?')) return
-        setLoading(true)
-        try {
-            const { error } = await supabase
-                .from('products')
-                .delete()
-                .eq('id', productToEdit.id)
-
-            if (error) throw error
-            onToast('Producto eliminado', 'info')
-            onProductSaved()
-            onClose()
-        } catch (error) {
-            console.error('Error deleting:', error)
-            onToast('Error al eliminar: ' + error.message, 'error')
-        } finally {
-            setLoading(false)
-        }
-    }
 
     return (
         <div className="fixed inset-0 bg-slate-900/80 backdrop-blur-md flex items-center justify-center p-4 z-[100] animate-in fade-in duration-300">
@@ -250,17 +112,52 @@ export default function ProductModal({ isOpen, onClose, onProductSaved, onToast,
                             {/* Lista de tipos existentes */}
                             {productTypes.length > 0 && (
                                 <div className="space-y-2 mb-4">
+                                    <div className="flex px-3 gap-3 text-[10px] uppercase font-black tracking-widest text-gray-400 mb-1">
+                                        <div className="flex-1 grid grid-cols-3 gap-2">
+                                            <span>Nombre</span>
+                                            <span>Precio Part.</span>
+                                            <span>Precio Mayor.</span>
+                                        </div>
+                                        <div className="w-6"></div> {/* Spacer for delete button */}
+                                    </div>
                                     {productTypes.map((type, index) => (
                                         <div key={index} className="flex items-center gap-3 p-3 bg-[#f6ad55]/5 border border-[#f6ad55]/20 rounded-xl">
                                             <div className="flex-1 grid grid-cols-3 gap-2 text-sm">
-                                                <span className="font-black text-gray-900">{type.type_name}</span>
-                                                <span className="font-bold text-[#3182ce]">{type.price}€</span>
-                                                <span className="font-bold text-[#f6ad55]">{type.price_wholesale || '-'}€ (Mayor)</span>
+                                                <input
+                                                    type="text"
+                                                    value={type.type_name}
+                                                    onChange={(e) => updateType(index, 'type_name', e.target.value)}
+                                                    className="font-black text-gray-900 bg-transparent border-b border-transparent focus:border-[#f6ad55] outline-none transition-all px-1"
+                                                    placeholder="Nombre"
+                                                />
+                                                <div className="relative">
+                                                    <input
+                                                        type="number"
+                                                        step="0.01"
+                                                        value={type.price}
+                                                        onChange={(e) => updateType(index, 'price', e.target.value)}
+                                                        className="w-full font-bold text-[#3182ce] bg-transparent border-b border-transparent focus:border-[#3182ce] outline-none transition-all px-1 no-spinner"
+                                                        placeholder="Precio"
+                                                    />
+                                                    <span className="absolute right-0 top-1/2 -translate-y-1/2 text-xs text-gray-400 font-normal pointer-events-none">€</span>
+                                                </div>
+                                                <div className="relative">
+                                                    <input
+                                                        type="number"
+                                                        step="0.01"
+                                                        value={type.price_wholesale || ''}
+                                                        onChange={(e) => updateType(index, 'price_wholesale', e.target.value)}
+                                                        className="w-full font-bold text-[#f6ad55] bg-transparent border-b border-transparent focus:border-[#f6ad55] outline-none transition-all px-1 no-spinner"
+                                                        placeholder="Mayorista"
+                                                    />
+                                                    <span className="absolute right-0 top-1/2 -translate-y-1/2 text-xs text-gray-400 font-normal pointer-events-none">€ (M)</span>
+                                                </div>
                                             </div>
                                             <button
                                                 type="button"
                                                 onClick={() => removeType(index)}
-                                                className="text-red-500/40 hover:text-red-500 font-black text-xs transition-colors"
+                                                className="text-red-500/40 hover:text-red-500 font-black text-xs transition-colors p-2"
+                                                title="Eliminar Tipo"
                                             >
                                                 ✕
                                             </button>

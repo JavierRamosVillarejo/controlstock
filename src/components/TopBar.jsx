@@ -12,7 +12,7 @@ const TopBar = ({ activeTab, setIsSidebarOpen }) => {
     }
 
     return (
-        <header className="top-bar bg-[#3182ce] border-none shadow-md">
+        <header className="top-bar bg-[#4A403A] border-none shadow-md">
             <div className="flex items-center gap-4">
                 {/* Botón Hamburguesa para móvil */}
                 <button
@@ -23,8 +23,8 @@ const TopBar = ({ activeTab, setIsSidebarOpen }) => {
                 </button>
 
                 <div>
-                    <h2 className="text-xl font-black text-white tracking-tighter uppercase leading-none">{titles[activeTab] || 'Realeza Obrador'}</h2>
-                    <p className="text-[10px] text-white/50 font-black uppercase tracking-[0.2em] mt-1">Control de Stock Profesional</p>
+                    <h2 className="text-xl font-black text-white tracking-tighter uppercase leading-none">{titles[activeTab] || 'Panadería Fortuna'}</h2>
+                    <p className="text-[10px] text-white/50 font-black uppercase tracking-[0.2em] mt-1">Control de Stock Artesanal</p>
                 </div>
             </div>
 
@@ -43,7 +43,7 @@ const TopBar = ({ activeTab, setIsSidebarOpen }) => {
                 <div className="flex items-center gap-4">
                     <button className="relative p-2.5 text-white/50 hover:text-white transition-colors">
                         <span className="text-xl">🔔</span>
-                        <span className="absolute top-2 right-2 w-2 h-2 bg-[#f6ad55] rounded-full border-2 border-[#3182ce] shadow-sm" />
+                        <span className="absolute top-2 right-2 w-2 h-2 bg-[#D69E2E] rounded-full border-2 border-[#4A403A] shadow-sm" />
                     </button>
                     <div className="h-10 w-px bg-white/10 mx-2" />
                     <div className="flex items-center gap-3">
@@ -51,7 +51,7 @@ const TopBar = ({ activeTab, setIsSidebarOpen }) => {
                             <p className="text-xs font-black text-white uppercase leading-none">Javier Obrador</p>
                             <p className="text-[10px] text-[#48bb78] font-bold uppercase tracking-widest mt-1">Master Admin</p>
                         </div>
-                        <div className="h-10 w-10 bg-[#f6ad55] rounded-xl flex items-center justify-center text-white shadow-lg font-serif italic text-lg border border-white/20">
+                        <div className="h-10 w-10 bg-[#D69E2E] rounded-xl flex items-center justify-center text-white shadow-lg font-serif italic text-lg border border-white/20">
                             J
                         </div>
                     </div>
